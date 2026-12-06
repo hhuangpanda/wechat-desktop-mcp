@@ -135,7 +135,11 @@ The e2e test opens its own window over WeChat and sends real mouse clicks and ke
 
 ## Disclaimer
 
-This project has no affiliation with Tencent or WeChat. Automating WeChat may break its terms of service and get your account restricted or banned, and a WeChat update can break this project at any time. Don't use it for bulk messages, spam or harassment. You use it at your own risk.
+This project has no affiliation with Tencent or WeChat. Don't use it for bulk messaging, spam, or harassment. Use it at your own risk.
+
+- **Account risks:** WeChat may detect automation. Automating WeChat may violate its terms of service and lead to account restrictions, suspension, or a ban.
+- **Data and reliability risks:** Automation can lead to data loss or corruption and privacy or security incidents. WeChat updates, compatibility issues, and third-party service outages can interrupt or break message delivery.
+- **Commercial use:** The MIT license permits commercial use, but these risks can cause business interruptions or financial losses. Before deploying commercially, assess the legal and operational risks, check applicable laws and WeChat's terms and commercial policies, and seek qualified legal advice if needed.
 
 ## Acknowledgements
 
