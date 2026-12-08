@@ -2,6 +2,8 @@
 
 <div align="center">
 
+<img src="https://raw.githubusercontent.com/hhuangpanda/wechat-desktop-mcp/main/assets/icon.png" alt="WeChat Desktop MCP icon" width="64" height="64">
+
 [![PyPI](https://img.shields.io/pypi/v/wechat-desktop-mcp)](https://pypi.org/project/wechat-desktop-mcp/)
 ![Python version](https://img.shields.io/badge/python-3.9%2B-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D6)

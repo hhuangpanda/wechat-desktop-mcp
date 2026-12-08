@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <title>WeChat Desktop MCP</title>
+  <defs>
+    <linearGradient id="tile" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#18443E"/>
+      <stop offset="1" stop-color="#102633"/>
+    </linearGradient>
+    <linearGradient id="chat" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#A1F4AC"/>
+      <stop offset="1" stop-color="#49DF99"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="3" y="3" width="122" height="122" rx="29" fill="url(#tile)"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="none" stroke="#6BE8BA" stroke-opacity=".25"/>
+
+  <path d="M63 82v13m-16 3h32" fill="none" stroke="#DCF8F0" stroke-width="5" stroke-linecap="round"/>
+  <rect x="23" y="28" width="82" height="54" rx="9" fill="#102832" stroke="#DCF8F0" stroke-width="5"/>
+
+  <path d="M45 38h12a12 12 0 0 1 0 24H45l-9 5 2-8a12 12 0 0 1 7-21Z" fill="url(#chat)"/>
+  <circle cx="46" cy="49" r="2" fill="#123C34"/>
+  <circle cx="55" cy="49" r="2" fill="#123C34"/>
+  <path d="M69 49h12a11 11 0 0 1 7 19l2 8-9-5H69a11 11 0 0 1 0-22Z" fill="#E4FAF4" stroke="#102832" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="71" cy="60" r="2" fill="#216459"/>
+  <circle cx="79" cy="60" r="2" fill="#216459"/>
+
+  <circle cx="98" cy="86" r="17" fill="#FFD475" stroke="#152E37" stroke-width="3"/>
+  <path d="m100 74-10 14h7l-1 10 10-14h-7Z" fill="#25303A" stroke="#25303A" stroke-linejoin="round"/>
+</svg>
