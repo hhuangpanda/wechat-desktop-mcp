@@ -9,6 +9,7 @@ import asyncio
 import ctypes
 import itertools
 import logging
+import re
 import time
 import uuid
 from collections import deque
@@ -101,8 +102,6 @@ class WeChatController:
             return None
 
     def _find_wechat_window(self) -> Optional[int]:
-        import re
-
         import win32process
 
         nt_windows = []
@@ -443,6 +442,18 @@ class WeChatController:
             self.logger.error(f"UIA SetValue failed: {e}")
             return False
 
+    def _uia_default_action(self, element) -> bool:
+        """Invoke an element without mouse or keyboard input. Search results live in a separate
+        popup window, so a posted click would dismiss the popup and select the row underneath."""
+        try:
+            element.GetCurrentPattern(UIA.UIA_LegacyIAccessiblePatternId).QueryInterface(
+                UIA.IUIAutomationLegacyIAccessiblePattern
+            ).DoDefaultAction()
+            return True
+        except Exception as e:
+            self.logger.warning(f"UIA default action failed: {e}")
+            return False
+
     def _post_click(self, hwnd: int, element) -> bool:
         """Click via posted window messages; WeChat need not be foreground or uncovered."""
         try:
@@ -523,19 +534,58 @@ class WeChatController:
         finally:
             ctypes.windll.user32.AttachThreadInput(current_thread, wechat_thread, False)
 
+    @staticmethod
+    def _session_row_name(row) -> str:
+        name = (row.CurrentName or "").split("\n", 1)[0].strip()
+        # Unread count is appended to the name, e.g. "Contact Name [3]" or "Contact Name [3条]"
+        return re.sub(r"\s*\[\d+[^\]]*\]$", "", name).strip()
+
+    def _find_session_row(self, listing, contact_name: str):
+        """Match a visible chat list row by full or partial name. Enumeration rather than a UIA
+        string condition: comtypes truncates condition values that contain non-BMP characters."""
+        needle = self._normalize(contact_name).casefold()
+        if not needle:
+            return None
+        area = listing.CurrentBoundingRectangle
+        exact, prefix, contains = [], [], []
+        for row in self._uia_children(listing):
+            name = self._session_row_name(row)
+            folded = self._normalize(name).casefold()
+            if folded == needle:
+                group = exact
+            elif folded.startswith(needle):
+                group = prefix
+            elif needle in folded:
+                group = contains
+            else:
+                continue
+            rect = row.CurrentBoundingRectangle
+            if rect.top < area.top or rect.bottom > area.bottom:
+                continue
+            group.append((row, name))
+        for group in (exact, prefix):
+            if group:
+                return group[0]
+        # A substring can match several chats; leave that to WeChat's search ranking
+        return contains[0] if len(contains) == 1 else None
+
     def _open_chat_from_list(self, hwnd: int, root, contact_name: str) -> Optional[str]:
-        """Background click on a visible chat list row; WeChat is not activated."""
-        if self._uia_current_chat(root) == contact_name:
+        """Click a visible chat list row without using the real mouse or keyboard."""
+        current = self._uia_current_chat(root)
+        if current == contact_name:
             return contact_name
-        item = self._uia_find(root, UIA.UIA_AutomationIdPropertyId, f"session_item_{contact_name}")
         listing = self._uia_find(root, UIA.UIA_AutomationIdPropertyId, "session_list")
-        if not item or not listing:
+        if not listing:
             return None
-        row, area = item.CurrentBoundingRectangle, listing.CurrentBoundingRectangle
-        if row.top < area.top or row.bottom > area.bottom:
+        found = self._find_session_row(listing, contact_name)
+        if not found:
             return None
-        if self._post_click(hwnd, item) and self._wait_for(lambda: self._uia_current_chat(root) == contact_name, 2.0):
-            return contact_name
+        item, chat_name = found
+        if current == chat_name:
+            # Clicking the chat that is already open would close it
+            return chat_name
+        if self._post_click(hwnd, item) and self._wait_for(lambda: self._uia_current_chat(root) == chat_name, 2.0):
+            return chat_name
         return None
 
     def _with_wechat_keys(self, hwnd: int, vks: List[int], action: Callable[[], Any]) -> Any:
@@ -694,8 +744,9 @@ class WeChatController:
             # No Escape: outside the search box it can hide WeChat to the tray. Typing clicks the input box, which closes the search
             self._clear_field(hwnd, search)
             return chat_name
-        # Closing the results popup makes WeChat activate itself; the caller hands focus back
-        if self._post_click(hwnd, target) and self._wait_for(lambda: self._uia_current_chat(root) == chat_name, 2.0):
+        # A click on the results popup dismisses it and clicks whatever chat row is underneath;
+        # its accessibility default action opens the result without mouse or keyboard input
+        if self._uia_default_action(target) and self._wait_for(lambda: self._uia_current_chat(root) == chat_name, 2.0):
             return chat_name
         self._clear_field(hwnd, search)
         return None
